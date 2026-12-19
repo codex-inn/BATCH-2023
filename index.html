@@ -269,11 +269,9 @@ async function startBackgroundMusic(){
     $('musicText').textContent='TAP TO PLAY';
   }
 }
-// Try autoplay on entry; if the browser blocks it, start on the first visitor gesture.
-window.addEventListener('load',()=>{ bgMusic.load(); startBackgroundMusic(); });
-const startMusicOnGesture=()=>startBackgroundMusic();
-document.addEventListener('pointerdown',startMusicOnGesture);
-document.addEventListener('keydown',startMusicOnGesture);
+// Music starts only after the visitor submits a student search.
+// The submit handler above calls startBackgroundMusic() from that user gesture.
+bgMusic.load();
 $('music').addEventListener('click',async()=>{
   if(!bgMusic)return;
   if(bgMusic.paused){await startBackgroundMusic();}
