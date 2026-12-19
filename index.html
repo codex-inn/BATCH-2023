@@ -328,6 +328,32 @@ function wrapStoryText(ctx,text,centerX,startY,maxWidth,lineHeight){
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 $('saveProfileImage').addEventListener('click',async()=>{const button=$('saveProfileImage');button.disabled=true;try{const blob=await createLegacyStoryBlob();downloadBlob(blob,'JAGUARZZ-'+(activeStudent?.id||'LEGACY')+'.png');button.textContent='✓ IMAGE SAVED';}catch(e){alert(e.message||'Unable to create image.');}finally{button.disabled=false;setTimeout(()=>button.textContent='⬇ SAVE IMAGE',2200);}});
 
+
+async function showLegacyPoster(){
+  try{
+    const blob=await createLegacyStoryBlob();
+    const url=URL.createObjectURL(blob);
+    let preview=$('legacyPosterPreview');
+    if(!preview){
+      preview=document.createElement('img');
+      preview.id='legacyPosterPreview';
+      preview.alt='JAGUARZZ Legacy Card';
+      preview.style.cssText='display:block;width:min(100%,540px);height:auto;margin:18px auto;border-radius:16px;box-shadow:0 12px 38px #0009;border:1px solid #d8a84c';
+      $('profile').appendChild(preview);
+    }
+    if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);
+    preview.dataset.url=url;preview.src=url;
+    $('profile').querySelector('.inner').style.display='none';
+    $('profile').querySelector('.result-brand').style.display='none';
+    $('scratchLayer').style.display='none';
+  }catch(error){
+    console.error('Legacy Card reveal failed:',error);
+    $('profile').querySelector('.inner').style.display='grid';
+    $('scratchLayer').style.display='none';
+    alert('The Legacy Card could not be created. Please try searching again.');
+  }
+}
+
 function resetScratchCard(){
   const layer=$('scratchLayer'),canvas=$('scratchCanvas');
   if(!layer||!canvas)return;
