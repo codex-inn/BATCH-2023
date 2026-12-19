@@ -219,7 +219,6 @@ async function loadStudents(){
 }
 $('form').addEventListener('submit',event=>{
   event.preventDefault();
-  startBackgroundMusic();
   showStudent($('query').value);
 });
 function launchCelebration(){
@@ -241,7 +240,6 @@ function launchCelebration(){
   setTimeout(()=>layer.replaceChildren(),7000);
 }
 let musicStartedAfterScratch=false;
-const bgMusic=$('bgMusic');
 function playMusicAfterScratch(){
   if(!bgMusic||musicStartedAfterScratch)return;
   musicStartedAfterScratch=true;
