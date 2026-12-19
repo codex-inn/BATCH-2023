@@ -330,13 +330,10 @@ function wrapLegacyCaption(ctx,text,x,y,maxWidth,lineHeight){
  const maxLines=4;if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].replace(/[.,;:]?$/,'…');}
  const start=y-((lines.length-1)*lineHeight)/2;lines.forEach((t,i)=>ctx.fillText(t,x,start+i*lineHeight));
 }
-async function showLegacyPoster(){
- try{const blob=await createLegacyStoryBlob();let preview=$('legacyPosterPreview');if(!preview){preview=document.createElement('img');preview.id='legacyPosterPreview';preview.alt='JAGUARZZ Legacy Card';preview.style.cssText='display:block;width:min(100%,540px);height:auto;aspect-ratio:9/16;object-fit:contain;margin:22px auto 8px;border-radius:14px;box-shadow:0 18px 55px #0009';$('profile').appendChild(preview);}if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);preview.dataset.url=URL.createObjectURL(blob);preview.src=preview.dataset.url;preview.style.display='block';$('profile').querySelector('.inner').style.display='none';$('scratchLayer').style.display='none';$('scratchLayer').style.visibility='hidden';}catch(e){console.error('Legacy Card reveal failed:',e);const message=$('legacyPosterError')||document.createElement('p');message.id='legacyPosterError';message.textContent='The Legacy Card could not load. Please refresh and try again.';message.style.cssText='color:#ffd17d;text-align:center;padding:16px';$('profile').appendChild(message);}
-}
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 $('saveProfileImage').addEventListener('click',async()=>{const button=$('saveProfileImage');button.disabled=true;try{const blob=await createLegacyStoryBlob();downloadBlob(blob,'JAGUARZZ-'+(activeStudent?.id||'LEGACY')+'.png');button.textContent='✓ IMAGE SAVED';}catch(e){alert(e.message||'Unable to create image.');}finally{button.disabled=false;setTimeout(()=>button.textContent='⬇ SAVE IMAGE',2200);}});
 function resetScratchCard(){
-  const layer=$('scratchLayer'),canvas=$('scratchCanvas');
+  const layer=$('scratchLayer'),canvas=$('scratchCanvas');const oldPreview=$('legacyPosterPreview');if(oldPreview)oldPreview.remove();
   if(!layer||!canvas)return;
   layer.classList.remove('cleared');layer.style.display='block';layer.style.visibility='visible';layer.style.opacity='1';layer.style.pointerEvents='auto';layer.style.zIndex='50';
   const rect=layer.getBoundingClientRect();
@@ -382,7 +379,7 @@ function resetScratchCard(){
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
       let clear=0,total=0;const step=Math.max(4,Math.floor(12*dpr));
       for(let y=0;y<canvas.height;y+=step)for(let x=0;x<canvas.width;x+=step){total++;if(pixels[(y*canvas.width+x)*4+3]<80)clear++;}
-      if(clear/total>.38){finished=true;layer.classList.add('cleared');launchCelebration();playMusicAfterScratch();showLegacyPoster();}
+      if(clear/total>.38){finished=true;layer.classList.add('cleared');launchCelebration();playMusicAfterScratch();}
     }catch(err){console.warn('Scratch progress check failed',err);}
   }
   canvas.onpointerdown=event=>{drawing=true;last=null;canvas.setPointerCapture?.(event.pointerId);scratch(event);};
