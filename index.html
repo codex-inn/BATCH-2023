@@ -196,8 +196,8 @@ async function loadStudents(){
     })).filter(item=>item.id&&item.name);
     studentsReady=true;
     $('stats').textContent=students.length+' student records available';
-    const id=new URLSearchParams(location.search).get('id');
-    if(id){$('query').value=id;showStudent(id);}
+    // Keep the student result hidden on initial page load.
+    // A result appears only after the visitor submits the search form.
   }catch(error){
     studentsReady=false;
     $('error').textContent='Could not load the student list. Please refresh the page.';
