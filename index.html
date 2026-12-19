@@ -240,23 +240,40 @@ function launchCelebration(){
   }
   setTimeout(()=>layer.replaceChildren(),7000);
 }
+let musicStartPositionSet=false;
+async function setMusicStartPosition(){
+  if(musicStartPositionSet)return;
+  if(bgMusic.readyState<1){
+    await new Promise((resolve,reject)=>{
+      bgMusic.addEventListener('loadedmetadata',resolve,{once:true});
+      bgMusic.addEventListener('error',reject,{once:true});
+    });
+  }
+  bgMusic.currentTime=Math.min(13,Math.max(0,(bgMusic.duration||13)-0.1));
+  musicStartPositionSet=true;
+}
 async function startBackgroundMusic(){
   if(!bgMusic)return;
   try{
     if(bgMusic.paused){
-      bgMusic.currentTime=0;
+      await setMusicStartPosition();
       await bgMusic.play();
     }
     $('music').classList.add('playing');
     $('musicIcon').textContent='Ⅱ';
     $('musicText').textContent='MUSIC ON';
   }catch(error){
-    // Browsers may block autoplay until a visitor interacts with the page.
+    // Sound autoplay is commonly blocked until the visitor interacts.
     $('music').classList.remove('playing');
     $('musicIcon').textContent='▶';
-    $('musicText').textContent='PLAY MUSIC';
+    $('musicText').textContent='TAP TO PLAY';
   }
 }
+// Try autoplay on entry; if the browser blocks it, start on the first visitor gesture.
+window.addEventListener('load',()=>{ bgMusic.load(); startBackgroundMusic(); });
+const startMusicOnGesture=()=>startBackgroundMusic();
+document.addEventListener('pointerdown',startMusicOnGesture);
+document.addEventListener('keydown',startMusicOnGesture);
 $('music').addEventListener('click',async()=>{
   if(!bgMusic)return;
   if(bgMusic.paused){await startBackgroundMusic();}
