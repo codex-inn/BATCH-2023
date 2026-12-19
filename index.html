@@ -279,7 +279,7 @@ let activeStudent=null;
 async function createLegacyStoryBlob(){
  if(!activeStudent)throw new Error('Search for a student first.');
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d');
- const template=new Image();template.src='./jaguarzz-legacy-template.webp';
+ const template=new Image();template.crossOrigin='anonymous';template.src=new URL('./jaguarzz-legacy-template.webp?v=2',document.baseURI).href;
  await new Promise((resolve,reject)=>{template.onload=resolve;template.onerror=()=>reject(new Error('Could not load the JAGUARZZ design.'));});
  ctx.drawImage(template,0,0,1080,1920);
  const photo=$('photo').querySelector('img'),x=216,y=516,w=648,h=504;
@@ -292,7 +292,7 @@ async function createLegacyStoryBlob(){
 }
 function fitLegacyText(ctx,text,x,y,maxWidth){let size=54;ctx.font='italic 900 '+size+'px Arial';while(ctx.measureText(text).width>maxWidth&&size>26){size-=2;ctx.font='italic 900 '+size+'px Arial';}ctx.fillText(text,x,y);}
 function wrapLegacyCaption(ctx,text,x,y,maxWidth,lineHeight){
- const words=String(text).split(/\\s+/);let line='',lines=[];
+ const words=String(text).split(/\s+/);let line='',lines=[];
  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
  if(line)lines.push(line);
  const maxLines=4;if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].replace(/[.,;:]?$/,'…');}
