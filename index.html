@@ -124,6 +124,15 @@ main.wrap>.music{order:3}
 .scratch-layer.cleared{opacity:0;pointer-events:none}
 @media(max-width:560px){.scratch-logo{width:125px;height:88px}.scratch-prompt{gap:8px}}
 
+
+/* Force the fire scratch layer above all profile content on desktop and mobile. */
+#profile.student-result-card{position:relative!important;min-height:560px}
+#profile.student-result-card #scratchLayer{display:block!important;visibility:visible!important;position:absolute!important;inset:0!important;z-index:50!important;opacity:1;pointer-events:auto}
+#profile.student-result-card #scratchLayer.cleared{opacity:0!important;pointer-events:none!important}
+#profile.student-result-card #scratchCanvas{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important}
+#profile.student-result-card .inner{position:relative;z-index:2}
+#profile.student-result-card .result-brand{position:relative;z-index:2}
+
 /* Profile image and Instagram Story actions */
 .profile-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:22px auto 4px;position:relative;z-index:3}.profile-actions button{border:1px solid #ffb66d;border-radius:14px;padding:14px 20px;font-weight:900;letter-spacing:.04em;cursor:pointer;color:#17121a;background:linear-gradient(135deg,#ffd17d,#ff8a30);box-shadow:0 8px 24px #0005}.profile-actions button.secondary{color:#ffe5c5;background:linear-gradient(135deg,#42212a,#171824);border-color:#ff9d58}.profile-actions button:disabled{opacity:.6;cursor:wait}@media(max-width:560px){.profile-actions{display:grid;grid-template-columns:1fr}.profile-actions button{width:100%}}
 </style>
@@ -180,7 +189,7 @@ function showStudent(rawQuery){
   $('empty').style.display='none';
   activeStudent=student;
   const oldPoster=$('legacyPosterPreview');if(oldPoster){if(oldPoster.dataset.url)URL.revokeObjectURL(oldPoster.dataset.url);oldPoster.remove();}
-  $('profile').querySelector('.inner').style.display='grid';$('scratchLayer').style.display='block';
+  $('profile').querySelector('.inner').style.display='grid';$('scratchLayer').style.display='block';$('scratchLayer').style.visibility='visible';$('scratchLayer').style.opacity='1';$('scratchLayer').style.pointerEvents='auto';
   $('name').textContent=student.name;
   $('id').textContent='REGISTER NUMBER · '+student.id;
   $('caption').textContent=student.caption||'A JAGUARZZ batchmate — caption coming soon.';
@@ -290,7 +299,7 @@ function wrapLegacyCaption(ctx,text,x,y,maxWidth,lineHeight){
  const start=y-((lines.length-1)*lineHeight)/2;lines.forEach((t,i)=>ctx.fillText(t,x,start+i*lineHeight));
 }
 async function showLegacyPoster(){
- try{const blob=await createLegacyStoryBlob();let preview=$('legacyPosterPreview');if(!preview){preview=document.createElement('img');preview.id='legacyPosterPreview';preview.alt='JAGUARZZ Legacy Card';preview.style.cssText='display:block;width:min(100%,540px);height:auto;aspect-ratio:9/16;object-fit:contain;margin:22px auto 8px;border-radius:14px;box-shadow:0 18px 55px #0009';$('profile').appendChild(preview);}if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);preview.dataset.url=URL.createObjectURL(blob);preview.src=preview.dataset.url;$('profile').querySelector('.inner').style.display='none';$('scratchLayer').style.display='none';}catch(e){console.error(e);}
+ try{const blob=await createLegacyStoryBlob();let preview=$('legacyPosterPreview');if(!preview){preview=document.createElement('img');preview.id='legacyPosterPreview';preview.alt='JAGUARZZ Legacy Card';preview.style.cssText='display:block;width:min(100%,540px);height:auto;aspect-ratio:9/16;object-fit:contain;margin:22px auto 8px;border-radius:14px;box-shadow:0 18px 55px #0009';$('profile').appendChild(preview);}if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);preview.dataset.url=URL.createObjectURL(blob);preview.src=preview.dataset.url;preview.style.display='block';$('profile').querySelector('.inner').style.display='none';$('scratchLayer').style.display='none';$('scratchLayer').style.visibility='hidden';}catch(e){console.error('Legacy Card reveal failed:',e);const message=$('legacyPosterError')||document.createElement('p');message.id='legacyPosterError';message.textContent='The Legacy Card could not load. Please refresh and try again.';message.style.cssText='color:#ffd17d;text-align:center;padding:16px';$('profile').appendChild(message);}
 }
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 $('saveProfileImage').addEventListener('click',async()=>{const button=$('saveProfileImage');button.disabled=true;try{const blob=await createLegacyStoryBlob();downloadBlob(blob,'JAGUARZZ-'+(activeStudent?.id||'LEGACY')+'.png');button.textContent='✓ IMAGE SAVED';}catch(e){alert(e.message||'Unable to create image.');}finally{button.disabled=false;setTimeout(()=>button.textContent='⬇ SAVE IMAGE',2200);}});
@@ -299,7 +308,7 @@ $('shareInstagramStory').addEventListener('click',async()=>{const button=$('shar
 function resetScratchCard(){
   const layer=$('scratchLayer'),canvas=$('scratchCanvas');
   if(!layer||!canvas)return;
-  layer.classList.remove('cleared');
+  layer.classList.remove('cleared');layer.style.display='block';layer.style.visibility='visible';layer.style.opacity='1';layer.style.pointerEvents='auto';layer.style.zIndex='50';
   const rect=layer.getBoundingClientRect();
   if(!rect.width||!rect.height){requestAnimationFrame(resetScratchCard);return;}
   const dpr=Math.min(window.devicePixelRatio||1,2);
