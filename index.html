@@ -241,33 +241,37 @@ function launchCelebration(){
   setTimeout(()=>layer.replaceChildren(),7000);
 }
 let musicStartPositionSet=false;
-async function setMusicStartPosition(){
+function setMusicStartPosition(){
   if(musicStartPositionSet)return;
-  if(bgMusic.readyState<1){
-    await new Promise((resolve,reject)=>{
-      bgMusic.addEventListener('loadedmetadata',resolve,{once:true});
-      bgMusic.addEventListener('error',reject,{once:true});
-    });
-  }
-  bgMusic.currentTime=Math.min(13,Math.max(0,(bgMusic.duration||13)-0.1));
-  musicStartPositionSet=true;
+  const seekToStart=()=>{
+    if(musicStartPositionSet)return;
+    const duration=Number.isFinite(bgMusic.duration)?bgMusic.duration:13;
+    bgMusic.currentTime=Math.min(13,Math.max(0,duration-0.1));
+    musicStartPositionSet=true;
+  };
+  if(bgMusic.readyState>=1) seekToStart();
+  else bgMusic.addEventListener('loadedmetadata',seekToStart,{once:true});
 }
-async function startBackgroundMusic(){
+function setMusicButtonPlaying(playing){
+  $('music').classList.toggle('playing',playing);
+  $('musicIcon').textContent=playing?'Ⅱ':'▶';
+  $('musicText').textContent=playing?'MUSIC ON':'PLAY MUSIC';
+}
+function startBackgroundMusic(){
   if(!bgMusic)return;
-  try{
-    if(bgMusic.paused){
-      await setMusicStartPosition();
-      await bgMusic.play();
-    }
-    $('music').classList.add('playing');
-    $('musicIcon').textContent='Ⅱ';
-    $('musicText').textContent='MUSIC ON';
-  }catch(error){
-    // Sound autoplay is commonly blocked until the visitor interacts.
-    $('music').classList.remove('playing');
-    $('musicIcon').textContent='▶';
-    $('musicText').textContent='TAP TO PLAY';
-  }
+  // Do not await metadata before play(): play() must be called synchronously
+  // inside the SEARCH click/submit gesture or browsers may reject playback.
+  setMusicStartPosition();
+  let playRequest;
+  try{ playRequest=bgMusic.play(); }
+  catch(error){ setMusicButtonPlaying(false); return; }
+  if(playRequest && typeof playRequest.then==='function'){
+    playRequest.then(()=>setMusicButtonPlaying(true))
+      .catch(error=>{
+        console.warn('JAGUARZZ music playback blocked or failed:',error);
+        setMusicButtonPlaying(false);
+      });
+  }else setMusicButtonPlaying(true);
 }
 // Music starts only after the visitor submits a student search.
 // The submit handler above calls startBackgroundMusic() from that user gesture.
