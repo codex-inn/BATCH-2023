@@ -302,7 +302,7 @@ async function createLegacyStoryBlob(){
   ctx.strokeStyle='#ffbd75';ctx.lineWidth=7;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.stroke();
   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 60px Arial';ctx.fillText(activeStudent.name.toUpperCase(),540,1325);
   ctx.fillStyle='#77e5ff';ctx.font='bold 32px Arial';ctx.fillText('REGISTER NUMBER  ·  '+activeStudent.id,540,1390);
-  ctx.fillStyle='#f4ded0';ctx.font='italic 27px Arial';wrapStoryText(ctx,activeStudent.caption||'A JAGUARZZ batchmate.',540,1480,850,39);
+  ctx.fillStyle='#f4ded0';ctx.font='italic 35px Arial';wrapStoryText(ctx,activeStudent.caption||'A JAGUARZZ batchmate.',540,1470,900,49);
   ctx.fillStyle='#ffd17d';ctx.font='bold 27px Arial';ctx.fillText('🐾  FOREVER A PART OF THE LEGACY  🐾',540,1780);
   return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create image.')),'image/png'));
 }
