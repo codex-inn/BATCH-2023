@@ -1,6 +1,8 @@
 name: JAGUARZZ Website Lock Control
 
 on:
+  schedule:
+    - cron: '30 2 21 12 *'
   workflow_dispatch:
     inputs:
       action:
@@ -19,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Verify repository administrator
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           ACTOR: ${{ github.actor }}
@@ -35,7 +38,11 @@ jobs:
       - name: Update website status
         env:
           ACTION: ${{ inputs.action }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            ACTION=unlock
+          fi
           if [ "$ACTION" = "lock" ]; then
             printf '{\n  "locked": true\n}\n' > site-status.json
           else
