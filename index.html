@@ -395,7 +395,8 @@ function resetScratchCard(){
     const response=await fetch('./site-status.json?check='+Date.now(),{cache:'no-store'});
     if(!response.ok)return;
     const status=await response.json();
-    if(status.locked!==true)return;
+    const scheduledOpening=new Date('2026-12-21T08:00:00+05:30').getTime();
+    if(status.locked!==true || Date.now()>=scheduledOpening)return;
     const main=document.querySelector('main.wrap');
     if(main)main.style.display='none';
     const screen=document.createElement('main');
