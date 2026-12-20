@@ -401,7 +401,16 @@ function resetScratchCard(){
     const screen=document.createElement('main');
     screen.id='jaguarzz-maintenance-lock';
     screen.style.cssText='min-height:100svh;display:flex;align-items:center;justify-content:center;padding:28px;background:radial-gradient(circle at 50% 35%,#452016,#100d18 72%);color:#fff;text-align:center;font-family:inherit';
-    screen.innerHTML='<section style="width:min(100%,560px);padding:42px 24px;border:1px solid #d99b50;border-radius:26px;background:#211923ef;box-shadow:0 20px 70px #0008"><div style="font-size:42px">🐆</div><p style="letter-spacing:.22em;color:#ffd17d;font-weight:900">JAGUARZZ · BATCH 2023</p><h1 style="font-size:clamp(28px,7vw,42px);margin:18px 0;color:#fff0d9">WE’LL BE BACK SOON</h1><p style="line-height:1.8;color:#ead8c8">Our batch memories are temporarily taking a short break. Please visit again soon.</p><p style="margin-top:28px;color:#ffd17d;font-weight:800">ONE BATCH · ONE PRIDE · ENDLESS MEMORIES</p></section>';
+    screen.innerHTML='<section style="width:min(100%,560px);padding:42px 24px;border:1px solid #d99b50;border-radius:26px;background:#211923ef;box-shadow:0 20px 70px #0008"><div style="font-size:42px">🐆</div><p style="letter-spacing:.22em;color:#ffd17d;font-weight:900">JAGUARZZ · BATCH 2023</p><h1 style="font-size:clamp(28px,7vw,42px);margin:18px 0;color:#fff0d9">WE’RE OPENING SOON</h1><p style="line-height:1.8;color:#ead8c8">The JAGUARZZ memories website will unlock automatically on Monday, 21 December 2026 at 8:00 AM (IST).</p><div id="jaguarzz-countdown" style="display:flex;justify-content:center;gap:10px;margin:26px 0;flex-wrap:wrap"></div><p style="margin-top:28px;color:#ffd17d;font-weight:800">ONE BATCH · ONE PRIDE · ENDLESS MEMORIES</p></section>';
+    const target= new Date('2026-12-21T08:00:00+05:30').getTime();
+    const timer=document.getElementById('jaguarzz-countdown');
+    const tick=()=>{
+      const remaining=Math.max(0,target-Date.now());
+      const units=[['DAYS',Math.floor(remaining/86400000)],['HOURS',Math.floor(remaining%86400000/3600000)],['MINUTES',Math.floor(remaining%3600000/60000)],['SECONDS',Math.floor(remaining%60000/1000)]];
+      timer.innerHTML=units.map(([label,value])=>'<div style="min-width:68px;padding:12px 9px;border:1px solid #d99b50;border-radius:12px;background:#100d18"><strong style="display:block;font-size:clamp(24px,6vw,34px);color:#ffd17d;font-variant-numeric:tabular-nums">'+String(value).padStart(2,'0')+'</strong><small style="font-size:10px;letter-spacing:.12em;color:#ead8c8">'+label+'</small></div>').join('');
+      if(remaining===0)timer.innerHTML='<p style="color:#ffd17d;font-weight:900">OPENING NOW — PLEASE REFRESH</p>';
+    };
+    tick();setInterval(tick,1000);
     document.body.appendChild(screen);
   }catch(error){console.warn('Could not check site lock status; showing the website normally.',error);}
 })();
