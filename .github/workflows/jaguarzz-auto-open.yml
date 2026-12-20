@@ -1,0 +1,26 @@
+name: JAGUARZZ Scheduled Opening
+
+on:
+  schedule:
+    - cron: '30 2 21 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unlock-website:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Unlock at 8 AM India time on 21 December 2026
+        run: |
+          printf '{\n  "locked": false\n}\n' > site-status.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site-status.json
+          git commit -m "Automatically unlock JAGUARZZ website"
+          git push origin HEAD:main
