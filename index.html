@@ -390,43 +390,12 @@ function resetScratchCard(){
 }
 </script>
 <script>
+/* JAGUARZZ public site is open. No scheduled lock or countdown. */
 (function(){
-  const OPENING_AT = new Date('2026-12-21T08:00:00+05:30').getTime();
-  function showCountdown(){
-    const main=document.querySelector('main.wrap');
-    if(main)main.style.display='none';
-    let screen=document.getElementById('jaguarzz-maintenance-lock');
-    if(!screen){
-      screen=document.createElement('main');
-      screen.id='jaguarzz-maintenance-lock';
-      screen.style.cssText='box-sizing:border-box;min-height:100vh;min-height:100svh;width:100%;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 35%,#452016,#100d18 72%);color:#fff;text-align:center;font-family:Arial,sans-serif;';
-      screen.innerHTML='<section style="box-sizing:border-box;width:min(100%,560px);padding:34px 20px;border:1px solid #d99b50;border-radius:24px;background:#211923;box-shadow:0 20px 70px #0008"><div style="font-size:44px">🐆</div><p style="letter-spacing:.16em;color:#ffd17d;font-weight:900">JAGUARZZ · BATCH 2023</p><h1 style="font-size:clamp(28px,7vw,42px);margin:18px 0;color:#fff0d9">WE’RE OPENING SOON</h1><p style="line-height:1.7;color:#ead8c8">Our batch memories website opens on Monday, 21 December 2026 at 8:00 AM (IST).</p><div id="jaguarzz-countdown" style="display:flex;justify-content:center;gap:8px;margin:24px 0;flex-wrap:wrap"></div><p style="margin-top:24px;color:#ffd17d;font-weight:800">ONE BATCH · ONE PRIDE · ENDLESS MEMORIES</p></section>';
-      document.body.appendChild(screen);
-    }
-    const timer=document.getElementById('jaguarzz-countdown');
-    function tick(){
-      const remaining=Math.max(0,OPENING_AT-Date.now());
-      const units=[['DAYS',Math.floor(remaining/86400000)],['HOURS',Math.floor(remaining%86400000/3600000)],['MINUTES',Math.floor(remaining%3600000/60000)],['SECONDS',Math.floor(remaining%60000/1000)]];
-      timer.innerHTML=units.map(([label,value])=>'<div style="min-width:66px;padding:12px 8px;border:1px solid #d99b50;border-radius:12px;background:#100d18"><strong style="display:block;font-size:clamp(25px,6vw,34px);color:#ffd17d;font-variant-numeric:tabular-nums">'+String(value).padStart(2,'0')+'</strong><small style="font-size:10px;letter-spacing:.1em;color:#ead8c8">'+label+'</small></div>').join('');
-      if(remaining===0)timer.innerHTML='<p style="color:#ffd17d;font-weight:900">OPENING NOW — PLEASE REFRESH</p>';
-    }
-    tick();
-    if(!window.__jaguarzzCountdownTimer)window.__jaguarzzCountdownTimer=setInterval(tick,1000);
-  }
-  // The site is locked by default; render the countdown immediately, without waiting for a network request.
-  if(Date.now()<OPENING_AT)showCountdown();
-  fetch('./site-status.json?v='+Date.now(),{cache:'no-store'})
-    .then(response=>{if(!response.ok)throw new Error('Status request failed');return response.json();})
-    .then(status=>{
-      if(status.locked===true && Date.now()<OPENING_AT)showCountdown();
-      else{
-        const screen=document.getElementById('jaguarzz-maintenance-lock');
-        if(screen)screen.remove();
-        const main=document.querySelector('main.wrap');
-        if(main)main.style.display='';
-      }
-    })
-    .catch(error=>{console.warn('JAGUARZZ lock status could not be refreshed; countdown remains visible.',error);});
+  const lock=document.getElementById('jaguarzz-maintenance-lock');
+  if(lock) lock.remove();
+  const main=document.querySelector('main.wrap');
+  if(main) main.style.display='';
 })();
 </script>
 </body></html>
